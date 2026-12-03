@@ -8,26 +8,89 @@ import { useAuth } from "@/contexts/auth-context";
 import { auth } from "@/lib/firebase";
 import { getApiBaseUrl } from "@/lib/api";
 
-type Notification = { id: string; title: string; message: string; isRead: boolean; createdAt: string };
+type Notification = {
+  id: string;
+  title: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+};
 async function notificationRequest<T>(path: string, options: RequestInit = {}) {
-  if (!auth?.currentUser) throw new Error("Please sign in to view notifications.");
+  if (!auth?.currentUser)
+    throw new Error("Please sign in to view notifications.");
   const token = await auth.currentUser.getIdToken();
-  const response = await fetch(`${getApiBaseUrl()}${path}`, { ...options, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(options.headers ?? {}) } });
-  const payload = (await response.json().catch(() => null)) as { data?: T; message?: string } | null;
-  if (!response.ok) throw new Error(payload?.message ?? "Unable to load notifications.");
+  const response = await fetch(`${getApiBaseUrl()}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+      ...(options.headers ?? {}),
+    },
+  });
+  const payload = (await response.json().catch(() => null)) as {
+    data?: T;
+    message?: string;
+  } | null;
+  if (!response.ok)
+    throw new Error(payload?.message ?? "Unable to load notifications.");
   return payload?.data;
 }
 
 export default function NotificationsPage() {
   const { user, loading: authLoading } = useAuth();
   const client = useQueryClient();
-  const query = useQuery({ queryKey: ["notifications", user?.id], queryFn: () => notificationRequest<Notification[]>("/notifications"), enabled: Boolean(user) && !authLoading });
-  const markAll = useMutation({ mutationFn: () => notificationRequest<void>("/notifications/read-all", { method: "POST" }), onSuccess: () => void client.invalidateQueries({ queryKey: ["notifications", user?.id] }) });
-  const markRead = useMutation({ mutationFn: (id: string) => notificationRequest(`/notifications/${id}/read`, { method: "PATCH" }), onSuccess: () => void client.invalidateQueries({ queryKey: ["notifications", user?.id] }) });
+  const query = useQuery({
+    queryKey: ["notifications", user?.id],
+    queryFn: () => notificationRequest<Notification[]>("/notifications"),
+    enabled: Boolean(user) && !authLoading,
+  });
+  const markAll = useMutation({
+    mutationFn: () =>
+      notificationRequest<void>("/notifications/read-all", { method: "POST" }),
+    onSuccess: () =>
+      void client.invalidateQueries({ queryKey: ["notifications", user?.id] }),
+  });
+  const markRead = useMutation({
+    mutationFn: (id: string) =>
+      notificationRequest(`/notifications/${id}/read`, { method: "PATCH" }),
+    onSuccess: () =>
+      void client.invalidateQueries({ queryKey: ["notifications", user?.id] }),
+  });
 
-  if (authLoading || query.isLoading) return <main className="flex min-h-[70vh] items-center justify-center bg-[#f7f4ee] text-[#81786c]"><LoaderCircle className="mr-2 animate-spin" size={20} /> Loading notifications...</main>;
-  if (!user) return <main className="flex min-h-[70vh] items-center justify-center bg-[#f7f4ee] px-5 text-center"><div><h1 className="font-serif text-4xl">Sign in to view notifications</h1><Link href="/login" className="mt-6 inline-flex rounded-full bg-[#273b32] px-5 py-3 text-sm font-bold text-white">Go to sign in</Link></div></main>;
-  if (query.isError) return <main className="flex min-h-[70vh] items-center justify-center bg-[#f7f4ee] px-5 text-center"><div><h1 className="font-serif text-4xl">Notifications unavailable</h1><p className="mt-3 text-[#81786c]">{query.error instanceof Error ? query.error.message : "Please try again."}</p></div></main>;
+  if (authLoading || query.isLoading)
+    return (
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#f7f4ee] text-[#81786c]">
+        <LoaderCircle className="mr-2 animate-spin" size={20} /> Loading
+        notifications...
+      </main>
+    );
+  if (!user)
+    return (
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#f7f4ee] px-5 text-center">
+        <div>
+          <h1 className="font-serif text-4xl">Sign in to view notifications</h1>
+          <Link
+            href="/login"
+            className="mt-6 inline-flex rounded-full bg-[#273b32] px-5 py-3 text-sm font-bold text-white"
+          >
+            Go to sign in
+          </Link>
+        </div>
+      </main>
+    );
+  if (query.isError)
+    return (
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#f7f4ee] px-5 text-center">
+        <div>
+          <h1 className="font-serif text-4xl">Notifications unavailable</h1>
+          <p className="mt-3 text-[#81786c]">
+            {query.error instanceof Error
+              ? query.error.message
+              : "Please try again."}
+          </p>
+        </div>
+      </main>
+    );
   const notifications = query.data ?? [];
   return (
     <main className="min-h-screen bg-[#f7f4ee] px-5 py-10 text-[#28241f] sm:px-8 lg:px-12">
@@ -60,8 +123,9 @@ export default function NotificationsPage() {
             notifications.map((notification) => (
               <article
                 key={notification.id}
-                className={`flex gap-4 border-b border-[#eee7dc] p-5 last:border-0 ${notification.isRead ? "" : "bg-[#fffaf0]"
-                  }`}
+                className={`flex gap-4 border-b border-[#eee7dc] p-5 last:border-0 ${
+                  notification.isRead ? "" : "bg-[#fffaf0]"
+                }`}
               >
                 <div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f8eadc] text-[#b86123]">
                   <Bell size={18} />
