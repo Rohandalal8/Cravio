@@ -22,7 +22,9 @@ export default function VerifyEmailPage() {
       const currentUser = auth?.currentUser;
       if (!currentUser) {
         if (active) {
-          setMessage("Please sign in with your unverified account to continue.");
+          setMessage(
+            "Please sign in with your unverified account to continue.",
+          );
         }
         return;
       }
@@ -34,10 +36,15 @@ export default function VerifyEmailPage() {
           router.replace("/");
           return;
         }
-        if (active) setMessage("Open the verification email, then keep this page open.");
+        if (active)
+          setMessage("Open the verification email, then keep this page open.");
       } catch (cause) {
         if (active) {
-          setError(cause instanceof Error ? cause.message : "Unable to check verification status.");
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Unable to check verification status.",
+          );
         }
       }
     };
@@ -56,7 +63,11 @@ export default function VerifyEmailPage() {
       await sendVerificationEmail();
       setMessage("A new verification email has been sent.");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to send verification email.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to send verification email.",
+      );
     }
   };
 
@@ -79,19 +90,32 @@ export default function VerifyEmailPage() {
         </h1>
         <p className="mt-4 leading-7 text-[#81786c]">
           We sent a verification link to{" "}
-          <strong className="text-[#4e493f]">{email || "your email address"}</strong>.
-          {` `}Verification will be detected automatically.
+          <strong className="text-[#4e493f]">
+            {email || "your email address"}
+          </strong>
+          .{` `}Verification will be detected automatically.
         </p>
         <p className="mt-5 text-sm text-[#28734f]">{message}</p>
         {error ? <p className="mt-3 text-sm text-[#b3261e]">{error}</p> : null}
         <div className="mt-8 flex flex-col gap-3">
-          <button type="button" onClick={() => void resend()} className="auth-button">
+          <button
+            type="button"
+            onClick={() => void resend()}
+            className="auth-button"
+          >
             Resend verification email
           </button>
-          <button type="button" onClick={() => void leave()} className="text-sm font-semibold text-[#8b1e3f]">
+          <button
+            type="button"
+            onClick={() => void leave()}
+            className="text-sm font-semibold text-[#8b1e3f]"
+          >
             Use a different account
           </button>
-          <Link href="/" className="text-sm text-[#81786c] hover:text-[#8b1e3f]">
+          <Link
+            href="/"
+            className="text-sm text-[#81786c] hover:text-[#8b1e3f]"
+          >
             Continue browsing as guest
           </Link>
         </div>
