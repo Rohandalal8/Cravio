@@ -15,12 +15,21 @@ export function notFoundHandler(req: Request, res: Response) {
 
 export function errorHandler(
   error: AppError,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction,
 ) {
   const statusCode = error.statusCode ?? 500;
   const code = error.code ?? "SERVER_ERROR";
+
+  if (statusCode >= 500) {
+    console.error("Unhandled API error", {
+      method: req.method,
+      path: req.path,
+      statusCode,
+      error,
+    });
+  }
 
   res.status(statusCode).json({
     success: false,
