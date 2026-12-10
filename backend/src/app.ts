@@ -18,6 +18,8 @@ import restaurantsRoutes from "./routes/restaurants.routes.js";
 import uploadsRoutes from "./routes/uploads.routes.js";
 
 const app = express();
+app.set("trust proxy", 1);
+
 const require = createRequire(import.meta.url);
 const helmet = require("helmet") as typeof import("helmet").default;
 
@@ -66,6 +68,9 @@ app.use(
 
 app.use(cors(corsOptions));
 
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true }));
+
 // app.use(
 //   cors({
 //     origin: (origin, callback) => {
@@ -88,8 +93,6 @@ app.use(
   }),
 );
 
-app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: true }));
 app.use(morgan(env.NODE_ENV === "production" ? "combined" : "dev"));
 
 app.get("/", (_req, res) => {
